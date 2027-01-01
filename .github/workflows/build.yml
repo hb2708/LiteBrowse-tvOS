@@ -6,6 +6,12 @@ on:
     tags: ["v*"]
   pull_request:
   workflow_dispatch:
+    inputs:
+      commit_xcodeproj:
+        description: Generate and commit LiteBrowse.xcodeproj to main
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: write
@@ -23,6 +29,7 @@ jobs:
           swift --version
 
       - name: Generate Xcode Project
+        if: (!hashFiles('LiteBrowse.xcodeproj/project.pbxproj')) || inputs.commit_xcodeproj
         run: |
           brew install xcodegen
           xcodegen generate
@@ -39,6 +46,17 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
             CODE_SIGN_IDENTITY=""
+
+      - name: Commit Generated Xcode Project
+        if: github.event_name == 'workflow_dispatch' && inputs.commit_xcodeproj
+        run: |
+          git config user.name "hb2708"
+          git config user.email "hb2708@users.noreply.github.com"
+          git add LiteBrowse.xcodeproj
+          if ! git diff --cached --quiet; then
+            git commit -m "Add ready-to-open LiteBrowse.xcodeproj for direct Xcode builds [skip ci]"
+            git push origin HEAD:main
+          fi
 
       - name: Package IPA
         run: |
