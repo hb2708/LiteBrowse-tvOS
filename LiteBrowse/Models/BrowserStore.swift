@@ -419,17 +419,17 @@ final class BrowserStore: ObservableObject {
         let edgeZone: CGFloat = 64
         if clampedY < edgeZone && dy < 0 {
             let speed = max(6, abs(dy) * 1.6)
-            activeTab.webView.scrollByX(0, y: -speed)
+            activeTab.webView.scrollBy(x: 0, y: -speed)
         } else if clampedY > viewportSize.height - edgeZone && dy > 0 {
             let speed = max(6, abs(dy) * 1.6)
-            activeTab.webView.scrollByX(0, y: speed)
+            activeTab.webView.scrollBy(x: 0, y: speed)
         }
 
         checkHoverStateThrottled()
     }
 
     func scrollPage(dx: CGFloat, dy: CGFloat) {
-        activeTab.webView.scrollByX(dx, y: dy)
+        activeTab.webView.scrollBy(x: dx, y: dy)
     }
 
     private func checkHoverStateThrottled() {

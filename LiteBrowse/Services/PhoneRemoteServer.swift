@@ -29,8 +29,12 @@ final class PhoneRemoteServer: ObservableObject {
         do {
             let params = NWParameters.tcp
             params.allowLocalEndpointReuse = true
-            let newListener = port.flatMap { try? NWListener(using: params, on: $0) }
-                ?? (try NWListener(using: params, on: .any))
+            let newListener: NWListener
+            if let port, let preferred = try? NWListener(using: params, on: port) {
+                newListener = preferred
+            } else {
+                newListener = try NWListener(using: params, on: .any)
+            }
 
             newListener.stateUpdateHandler = { [weak self] state in
                 Task { @MainActor in
