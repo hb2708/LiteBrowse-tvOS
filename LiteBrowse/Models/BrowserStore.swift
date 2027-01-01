@@ -153,23 +153,30 @@ final class BrowserStore: ObservableObject {
 
     init() {
         let defaults = UserDefaults.standard
+        let initialUA: UserAgentMode
         if let uaRaw = defaults.string(forKey: Keys.userAgent),
            let ua = UserAgentMode(rawValue: uaRaw) {
-            self.userAgentMode = ua
+            initialUA = ua
+        } else {
+            initialUA = .desktop
         }
+
         let savedZoom = defaults.double(forKey: Keys.zoom)
-        if savedZoom >= 0.5 && savedZoom <= 3.0 {
-            self.zoomScale = CGFloat(savedZoom)
-        }
+        let initialZoom: CGFloat = (savedZoom >= 0.5 && savedZoom <= 3.0) ? CGFloat(savedZoom) : 1.0
+
+        let initialBookmarks: [Bookmark]
         if let data = defaults.data(forKey: Keys.bookmarks),
            let decoded = try? JSONDecoder().decode([Bookmark].self, from: data),
            !decoded.isEmpty {
-            self.bookmarks = decoded
+            initialBookmarks = decoded
         } else {
-            self.bookmarks = Bookmark.defaults
+            initialBookmarks = Bookmark.defaults
         }
 
-        let initialTab = BrowserTab(userAgent: userAgentMode.userAgentString, zoom: zoomScale)
+        let initialTab = BrowserTab(userAgent: initialUA.userAgentString, zoom: initialZoom)
+        self.userAgentMode = initialUA
+        self.zoomScale = initialZoom
+        self.bookmarks = initialBookmarks
         self.tabs = [initialTab]
         self.activeTabID = initialTab.id
         wireTab(initialTab)
