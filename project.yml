@@ -1,0 +1,60 @@
+name: LiteBrowse
+options:
+  bundleIdPrefix: io.github.hb2708
+  deploymentTarget:
+    tvOS: "17.0"
+  createIntermediateGroups: true
+
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    DEVELOPMENT_TEAM: ""
+    MARKETING_VERSION: "1.0.0"
+    CURRENT_PROJECT_VERSION: "1"
+
+targets:
+  LiteBrowse:
+    type: application
+    platform: tvOS
+    sources:
+      - path: LiteBrowse
+        excludes:
+          - Info.plist
+    settings:
+      base:
+        PRODUCT_NAME: LiteBrowse
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.hb2708.litebrowse
+        INFOPLIST_FILE: LiteBrowse/Info.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: "App Icon & Top Shelf Image"
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: "AccentColor"
+        TARGETED_DEVICE_FAMILY: "3"
+        CODE_SIGN_STYLE: Automatic
+        SWIFT_OBJC_BRIDGING_HEADER: LiteBrowse/LiteBrowse-Bridging-Header.h
+        CLANG_ENABLE_OBJC_ARC: YES
+        GCC_WARN_UNDECLARED_SELECTOR: NO
+        SWIFT_EMIT_LOC_STRINGS: NO
+      configs:
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL: "-Osize"
+          GCC_OPTIMIZATION_LEVEL: "s"
+          DEAD_CODE_STRIPPING: YES
+          STRIP_INSTALLED_PRODUCT: YES
+          COPY_PHASE_STRIP: YES
+          SWIFT_COMPILATION_MODE: wholemodule
+          ENABLE_TESTABILITY: NO
+    dependencies:
+      - sdk: GameController.framework
+      - sdk: Network.framework
+      - sdk: CoreImage.framework
+      - sdk: UIKit.framework
+      - sdk: SwiftUI.framework
+
+schemes:
+  LiteBrowse:
+    build:
+      targets:
+        LiteBrowse: all
+    run:
+      config: Debug
+    archive:
+      config: Release

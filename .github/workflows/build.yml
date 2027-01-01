@@ -1,0 +1,79 @@
+name: Build LiteBrowse tvOS IPA
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-26
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Show Toolchain
+        run: |
+          xcodebuild -version
+          swift --version
+
+      - name: Generate Xcode Project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: Build Unsigned tvOS Release
+        run: |
+          xcodebuild build \
+            -project LiteBrowse.xcodeproj \
+            -scheme LiteBrowse \
+            -configuration Release \
+            -destination 'generic/platform=tvOS' \
+            -derivedDataPath build \
+            CURRENT_PROJECT_VERSION="${GITHUB_RUN_NUMBER}" \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+
+      - name: Package IPA
+        run: |
+          APP="build/Build/Products/Release-appletvos/LiteBrowse.app"
+          test -d "$APP" || { echo "Missing $APP"; find build/Build/Products -maxdepth 3; exit 1; }
+          rm -rf Payload LiteBrowse.ipa
+          mkdir -p Payload
+          cp -R "$APP" Payload/LiteBrowse.app
+          test -f "Payload/LiteBrowse.app/Info.plist" || { echo "Missing Info.plist in app bundle"; exit 1; }
+          zip -r -9 LiteBrowse.ipa Payload
+          BYTES=$(stat -f%z LiteBrowse.ipa)
+          echo "IPA_BYTES=$BYTES" >> "$GITHUB_ENV"
+          ls -lh LiteBrowse.ipa
+          echo "Exact IPA size: $BYTES bytes"
+          du -sh Payload/LiteBrowse.app
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LiteBrowse-tvOS-ipa
+          path: LiteBrowse.ipa
+          if-no-files-found: error
+
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          IPA_NAME="LiteBrowse-${TAG}.ipa"
+          cp LiteBrowse.ipa "$IPA_NAME"
+          NOTES="LiteBrowse ${TAG} for Apple TV (tvOS 17+).\n\n- Build number: ${GITHUB_RUN_NUMBER}\n- IPA size: ${IPA_BYTES} bytes\n- Unsigned IPA: sign with your Apple ID via FlareStore, ATVLoadly, Sideloadly, or Xcode."
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$IPA_NAME" --clobber
+          else
+            printf "%b\n" "$NOTES" > release_notes.txt
+            gh release create "$TAG" "$IPA_NAME" --title "LiteBrowse ${TAG}" --notes-file release_notes.txt
+          fi

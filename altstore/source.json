@@ -1,0 +1,42 @@
+{
+  "name": "LiteBrowse for Apple TV",
+  "identifier": "io.github.hb2708.litebrowse-source",
+  "subtitle": "Ultra-lightweight native web browser for Apple TV (tvOS).",
+  "description": "Fast, zero-dependency tvOS browser using Apple's built-in WebKit at runtime with Phone-to-TV QR URL sender, bookmarks, tabs, zoom, and Desktop/Mobile user-agent toggle. Unsigned IPA: sign with your own Apple ID before installing on Apple TV.",
+  "iconURL": "https://raw.githubusercontent.com/hb2708/LiteBrowse-tvOS/main/altstore/icon.png",
+  "website": "https://github.com/hb2708/LiteBrowse-tvOS",
+  "tintColor": "#0EA5E9",
+  "featuredApps": [
+    "io.github.hb2708.litebrowse"
+  ],
+  "apps": [
+    {
+      "name": "LiteBrowse",
+      "bundleIdentifier": "io.github.hb2708.litebrowse",
+      "developerName": "hb2708",
+      "subtitle": "Super-lightweight web browser for Apple TV.",
+      "localizedDescription": "Open websites directly on your Apple TV using tvOS's built-in WebKit engine. Includes a built-in Phone-to-TV Wi-Fi remote (scan a QR code to paste links from your phone), bookmarks, tabs, Desktop/Mobile user-agent toggle, zoom controls, and smooth Siri Remote cursor & scroll modes.",
+      "iconURL": "https://raw.githubusercontent.com/hb2708/LiteBrowse-tvOS/main/altstore/icon.png",
+      "tintColor": "#0EA5E9",
+      "category": "utilities",
+      "versions": [
+        {
+          "version": "1.0.0",
+          "buildVersion": "1",
+          "date": "2027-01-01",
+          "localizedDescription": "Initial release of LiteBrowse for Apple TV.",
+          "downloadURL": "https://github.com/hb2708/LiteBrowse-tvOS/releases/download/v1.0.0/LiteBrowse-v1.0.0.ipa",
+          "size": 0,
+          "minOSVersion": "17.0"
+        }
+      ],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {
+          "NSLocalNetworkUsageDescription": "LiteBrowse runs a local Wi-Fi web page so you can send website links from your phone to your Apple TV."
+        }
+      }
+    }
+  ],
+  "news": []
+}
