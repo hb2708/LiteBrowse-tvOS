@@ -22,11 +22,11 @@
       "versions": [
         {
           "version": "1.0.0",
-          "buildVersion": "1",
+          "buildVersion": "4",
           "date": "2027-01-01",
           "localizedDescription": "Initial release of LiteBrowse for Apple TV.",
           "downloadURL": "https://github.com/hb2708/LiteBrowse-tvOS/releases/download/v1.0.0/LiteBrowse-v1.0.0.ipa",
-          "size": 0,
+          "size": 867136,
           "minOSVersion": "17.0"
         }
       ],
